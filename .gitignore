@@ -1,0 +1,19 @@
+# Everything derived from Nikon's firmware stays local - never commit it.
+analysis/
+firmware/
+patches/
+recovery/
+*.bin
+*.dmg
+*.exe
+*.elf
+*.ELF
+*.NRW
+*.nrw
+*.JPG
+*.jpg
+*.png
+*.pdf
+*.npz
+__pycache__/
+.DS_Store
