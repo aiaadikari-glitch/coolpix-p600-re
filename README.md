@@ -78,6 +78,6 @@ The builds are produced by the scripts from your own official file. Run
 ## Credits
 
 Work by the camera's owner with AI assistance. The Inflater bitstream was cracked with GPT
-("Astra"), see `inflater/`. Claude (Anthropic) did the rest of the analysis, tooling and the
+Astra (Open AI), see `inflater/`. Claude Opus 4.8 and 5.5(Anthropic) did the rest of the analysis, tooling and the
 3b–3e builds. Prior art that helped: Simeon Pilgrim's and the Nikon Hacker community's Nikon
 firmware work, and ea/lytro_unlock (Zoran COACH).
