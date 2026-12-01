@@ -77,3 +77,28 @@ See [brick_recovery.md](brick_recovery.md). Nothing written in flash before the 
 (boot ROM, Zboot, burner) was modified, so a service-mode reflash with the official v1.2 payload
 should restore it. Entering that mode needs the hardware strap (Nikon service jig, or a board-level
 procedure that is not public). The camera is going to a repair technician.
+
+## Update 2026-12-01: emulator evidence
+
+Tested with the project's firmware emulator (the 3e image byte-for-byte as flashed, MD5 matched):
+
+1. **3e boots fine when its sections are unpacked correctly.** Through the emulator's software
+   decoder, 3e reaches shooting mode and live view with a console log identical to stock. The
+   patched code itself is sound; the fault is the packing of fw5 chunk 232, nothing else.
+2. **The hardware framing rule stalls on chunk 232.** Advancing to the next chunk by
+   `payload + roundup(bits_used + 65, 1024)` bits lands exactly on the next header for stock
+   chunks 231-233, but for 3e chunk 232 (2,257 bits of padding) it lands **256 bytes (two 128-byte
+   units) early, on all-zero bytes**, where no chunk header (`02 00 00 00`) exists.
+   (Correction to the wording above: two units early, not one.)
+3. **What the firmware does after "Inflate stuck".** Forcing the firmware's own
+   `OsSysHaltActualEx("Inflate stuck", Os/Inflate/StreamHandling/InflateStream.c, 171)` at the
+   boot-loader stage: the message goes to the binary in-memory log, not the UART; the crash handler
+   then fails because the UART driver cannot create event flags during start-up
+   (`Attempt to call a OsEventFlagsCreateEx during initialization or ISR processing!!!! Failed to
+   run CUSTOM CRASH HANDLER !!!!`, x9), gives up after 10 cascades ("Cannot store crash! Too many
+   cascades!", never printed) and spins. Nothing reaches the serial port, which matches the
+   silent "lamp on, then off" failure, so a serial console may show little or nothing.
+
+Status: consistent and strongly supported, **still not observed on the hardware**. The emulator
+bypasses the real loader and decompressor, so the stall itself was simulated from the inferred
+rule, not reproduced.
